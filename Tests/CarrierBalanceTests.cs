@@ -27,6 +27,15 @@ public sealed class CarrierBalanceTests
         => Assert.False(CarrierBalance.IsPlausibleCode(code));
 
     [Fact]
+    public async Task RejectsInvalidDialStringBeforeAccessingTheModem()
+    {
+        var result = await CarrierUssd.ExecuteAsync("not-a-ussd-code");
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("not a valid USSD code", result.Error);
+    }
+
+    [Fact]
     public void TrimsWhitespaceBeforeValidating()
         => Assert.True(CarrierBalance.IsPlausibleCode("  *323#  "));
 
