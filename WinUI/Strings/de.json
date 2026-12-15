@@ -107,5 +107,15 @@
   "BalanceChecking": "Anbieter wird gefragt…",
   "BalanceFailed": "Guthaben konnte nicht gelesen werden: {0}",
   "BalanceNoCode": "Geben Sie den Code ein, mit dem Ihr Anbieter das Guthaben abfragt, zum Beispiel *101#.",
+  "UssdDialler": "USSD-Wählfeld",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Wähle nur Codes aus einer vertrauenswürdigen Quelle. Einige USSD-Codes können kostenpflichtige Dienste aktivieren.",
+  "UssdDial": "Wählen",
+  "UssdResponseTitle": "Netzwerkantwort",
+  "UssdResponseLabel": "Deine Antwort",
+  "UssdResponsePlaceholder": "Menüoption oder Antwort eingeben",
+  "UssdResultTitle": "USSD-Antwort",
+  "UssdDemoMode": "USSD ist im Demomodus nicht verfügbar, da das Modem nicht verwendet wird.",
+  "UssdInvalidCode": "Gib einen gültigen USSD-Code ein, zum Beispiel *323#.",
   "SendRefusedHint": "Der Anbieter hat die Nachricht ohne Angabe eines Grundes abgelehnt. Meist ist das Prepaid-Guthaben aufgebraucht: Empfangen bleibt kostenlos, eingehende Nachrichten kommen also weiterhin an."
 }
