@@ -35,7 +35,7 @@ public sealed class CarrierBalance(ILogger? logger = null)
         }
 
         return trimmed.EndsWith('#') &&
-               trimmed.All(c => char.IsDigit(c) || c is '*' or '#');
+               trimmed.All(c => c is >= '0' and <= '9' or '*' or '#');
     }
 
     /// <summary>Runs a balance enquiry. Interactive carrier menus belong in the USSD dialler.</summary>
