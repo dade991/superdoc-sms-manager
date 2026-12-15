@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Windows.Foundation;
 using Windows.Networking.NetworkOperators;
 
 namespace SuperDoc.Sms.Services;
@@ -49,6 +50,7 @@ public static class CarrierUssd
         UssdSession? session = null;
         var sessionOpen = false;
         Task<UssdReply>? pendingOperation = null;
+        IAsyncOperation<UssdReply>? pendingWinRtOperation = null;
         try
         {
             timeout.Token.ThrowIfCancellationRequested();
@@ -59,7 +61,10 @@ public static class CarrierUssd
                 return UssdOperationResult.Failed("No mobile broadband account is available.");
             }
 
-            var activeSession = UssdSession.CreateFromNetworkAccountId(accounts[0]);
+            // UssdSession is explicitly an MTA WinRT class. Create it on a thread-pool
+            // thread instead of activating it from the WinUI STA thread.
+            var activeSession = await Task.Run(
+                () => UssdSession.CreateFromNetworkAccountId(accounts[0]), timeout.Token);
             session = activeSession;
             sessionOpen = true;
 
@@ -68,15 +73,15 @@ public static class CarrierUssd
             {
                 timeout.Token.ThrowIfCancellationRequested();
 
-                // UssdSession is an MTA WinRT object. Run its async call on the thread pool and
-                // keep the underlying operation so we can close the session and drain it if the
-                // overall timeout or the user's cancellation fires.
-                pendingOperation = Task.Run(
-                    async () => await activeSession.SendMessageAndGetReplyAsync(new UssdMessage(outgoing)),
-                    timeout.Token);
+                // Keep the native IAsyncOperation as well as its Task wrapper: unlike Task.WaitAsync,
+                // IAsyncOperation.Cancel() asks the modem operation itself to stop.
+                pendingWinRtOperation = activeSession.SendMessageAndGetReplyAsync(new UssdMessage(outgoing));
+                var nativeOperation = pendingWinRtOperation;
+                pendingOperation = Task.Run(async () => await nativeOperation, timeout.Token);
 
                 var reply = await pendingOperation.WaitAsync(timeout.Token);
                 pendingOperation = null;
+                pendingWinRtOperation = null;
                 var text = reply.Message?.PayloadAsText?.Trim() ?? string.Empty;
 
                 switch (reply.ResultCode)
@@ -152,6 +157,17 @@ public static class CarrierUssd
         }
         catch (OperationCanceledException)
         {
+            // Cancel the actual WinRT operation before closing its session. Task.WaitAsync only
+            // cancels this caller's wait; it does not cancel the underlying modem operation.
+            try
+            {
+                pendingWinRtOperation?.Cancel();
+            }
+            catch (Exception cancelException)
+            {
+                logger?.LogDebug(cancelException, "Could not cancel the native USSD operation.");
+            }
+
             // Close first: Microsoft documents that an unused USSD session can block every
             // other local client until it times out. Closing the session also asks the modem to
             // stop any outstanding request before the process-wide gate is released.
