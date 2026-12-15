@@ -53,7 +53,8 @@ public static class CarrierUssd
                 return UssdOperationResult.Failed("No mobile broadband account is available.");
             }
 
-            session = UssdSession.CreateFromNetworkAccountId(accounts[0]);
+            var activeSession = UssdSession.CreateFromNetworkAccountId(accounts[0]);
+            session = activeSession;
             sessionOpen = true;
 
             var outgoing = code.Trim();
@@ -62,7 +63,7 @@ public static class CarrierUssd
                 // Task.Run gives the WinRT operation a Task wrapper so the overall exchange can
                 // enforce a timeout even if the modem driver never completes its callback.
                 var pending = Task.Run(async () =>
-                    await session.SendMessageAndGetReplyAsync(new UssdMessage(outgoing)));
+                    await activeSession.SendMessageAndGetReplyAsync(new UssdMessage(outgoing)));
                 var reply = await pending.WaitAsync(timeout.Token);
                 var text = reply.Message?.PayloadAsText?.Trim() ?? string.Empty;
 
@@ -123,7 +124,9 @@ public static class CarrierUssd
                         return UssdOperationResult.Failed("The mobile network did not respond in time.", text);
 
                     case UssdResultCode.OperationNotSupported:
-                        sessionOpen = false;
+                        // Unlike NetworkTimeout and Terminated, the contract does not promise
+                        // that this failure has already closed the session. Close our handle
+                        // in finally so it cannot block another app's USSD request.
                         return UssdOperationResult.Failed(
                             "The modem or mobile network does not support this USSD request.", text);
 
