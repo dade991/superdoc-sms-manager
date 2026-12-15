@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, develop, feature/ussd-dialler]
+    branches: [main, develop]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -56,19 +56,6 @@ jobs:
       - name: Test
         run: dotnet test Tests\SuperDoc.Sms.Tests.csproj -c Release -p:Platform=ARM64 --no-build --nologo
 
-  cross-build-core:
-    name: Cross-build core and tests (Linux diagnostic)
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-
-      - name: Build core and test assemblies
-        run: dotnet build Tests/SuperDoc.Sms.Tests.csproj -c Release -p:Platform=x64 -p:EnableWindowsTargeting=true --nologo
   app:
     name: Publish app (${{ matrix.platform }})
     runs-on: windows-latest

@@ -106,6 +106,10 @@ and delete `app\`.
 - **Balance enquiry.** Asks the carrier over USSD and shows its reply verbatim — no parsing, so
   it works whatever your operator writes and in whatever language. The USSD code is
   carrier-specific and editable; Vietnam defaults to `*101#`.
+- **USSD dialler.** Dials carrier-defined codes, displays the network's reply, and supports
+  interactive menus that ask for a follow-up response. A warning is shown before dialling
+  because some codes can activate paid services. The balance enquiry shares the same
+  serialized USSD session channel, so the two features cannot race each other.
 - **Notifications** for incoming messages while the window is hidden.
 - **Delete** single messages, several at once, or whole threads — behind a confirmation dialog.
 - **Emoji picker** in the composer, with a live counter showing characters, segments and
