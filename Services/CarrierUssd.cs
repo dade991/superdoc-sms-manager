@@ -75,8 +75,8 @@ public static class CarrierUssd
 
                 // Keep the native IAsyncOperation as well as its Task wrapper: unlike Task.WaitAsync,
                 // IAsyncOperation.Cancel() asks the modem operation itself to stop.
-                pendingWinRtOperation = activeSession.SendMessageAndGetReplyAsync(new UssdMessage(outgoing));
-                var nativeOperation = pendingWinRtOperation;
+                var nativeOperation = activeSession.SendMessageAndGetReplyAsync(new UssdMessage(outgoing));
+                pendingWinRtOperation = nativeOperation;
                 pendingOperation = Task.Run(async () => await nativeOperation, timeout.Token);
 
                 var reply = await pendingOperation.WaitAsync(timeout.Token);
