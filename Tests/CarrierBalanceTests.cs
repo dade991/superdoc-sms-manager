@@ -35,14 +35,17 @@ public sealed class CarrierBalanceTests
     [InlineData("", true)]
     [InlineData("à", false)]
     [InlineData("١", false)]
-    [InlineData("line\\nbreak", false)]
-    [InlineData("too long", false)]
+    [InlineData("line\nbreak", false)]
     public void ValidatesTextResponsesAgainstTheDefaultUssdPayload(string response, bool expected)
-    {
-        var payload = response == "too long" ? new string('a', 183) : response;
+        => Assert.Equal(expected, CarrierUssd.IsSupportedResponse(response));
 
-        Assert.Equal(expected, CarrierUssd.IsSupportedResponse(payload));
-    }
+    [Fact]
+    public void AcceptsTheMaximumDefaultUssdPayloadLength()
+        => Assert.True(CarrierUssd.IsSupportedResponse(new string('a', 182)));
+
+    [Fact]
+    public void RejectsResponsesLongerThanTheDefaultUssdPayloadLimit()
+        => Assert.False(CarrierUssd.IsSupportedResponse(new string('a', 183)));
 
     [Fact]
     public async Task RejectsInvalidDialStringBeforeAccessingTheModem()
