@@ -61,10 +61,9 @@ public static class CarrierUssd
                 return UssdOperationResult.Failed("No mobile broadband account is available.");
             }
 
-            // UssdSession is explicitly an MTA WinRT class. Create it on a thread-pool
-            // thread instead of activating it from the WinUI STA thread.
-            var activeSession = await Task.Run(
-                () => UssdSession.CreateFromNetworkAccountId(accounts[0]), timeout.Token);
+            // WinRT activates this MTA class in its required apartment; keep activation
+            // synchronous so cancellation cannot abandon a late-created session handle.
+            var activeSession = UssdSession.CreateFromNetworkAccountId(accounts[0]);
             session = activeSession;
             sessionOpen = true;
 
