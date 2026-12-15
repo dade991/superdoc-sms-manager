@@ -20,6 +20,16 @@ public static class CarrierUssd
     private static readonly SemaphoreSlim SessionGate = new(1, 1);
     private static readonly TimeSpan SessionTimeout = TimeSpan.FromSeconds(90);
     private const int MaxNetworkPrompts = 8;
+    private const int MaxTextPayloadLength = 182;
+
+    /// <summary>
+    /// The default WinRT USSD text data-coding scheme supports printable ASCII and at most
+    /// 182 characters. Validate menu replies before passing them to the modem.
+    /// </summary>
+    public static bool IsSupportedResponse(string? response)
+        => response is not null &&
+           response.Length <= MaxTextPayloadLength &&
+           response.All(c => c is >= ' ' and <= '~');
 
     public static async Task<UssdOperationResult> ExecuteAsync(
         string code,
@@ -121,6 +131,13 @@ public static class CarrierUssd
                         if (response is null)
                         {
                             return UssdOperationResult.Failed("USSD session cancelled.", text);
+                        }
+
+                        if (!IsSupportedResponse(response))
+                        {
+                            return UssdOperationResult.Failed(
+                                $"Enter a response containing no more than {MaxTextPayloadLength} printable ASCII characters.",
+                                text);
                         }
 
                         outgoing = response;
