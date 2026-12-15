@@ -24,6 +24,7 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Set once the user really wants to quit, so closing stops hiding to the tray.</summary>
     private bool _exiting;
+    private bool _ussdInteractionActive;
 
     public MainWindow()
     {
@@ -426,14 +427,24 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private async void UssdDialler_Click(object sender, RoutedEventArgs e)
     {
-        if (DemoMode.IsEnabled)
+        // WinUI permits only one ContentDialog per XamlRoot. Keep this guard shared with the
+        // balance-code dialog so a second click cannot overlap a live network prompt.
+        if (_ussdInteractionActive)
         {
-            await ShowUssdResultAsync(_viewModel?.Loc.UssdDemoMode ?? "USSD is unavailable in demo mode because the modem is not opened.");
             return;
         }
 
+        _ussdInteractionActive = true;
         try
         {
+            if (DemoMode.IsEnabled)
+            {
+                await ShowUssdResultAsync(
+                    _viewModel?.Loc.UssdDemoMode ??
+                    "USSD is unavailable in demo mode because the modem is not opened.");
+                return;
+            }
+
             var codeInput = new TextBox
             {
                 PlaceholderText = _viewModel?.Loc.UssdCodePlaceholder ?? "*323#",
@@ -452,7 +463,8 @@ public sealed partial class MainWindow : Window
                     {
                         new TextBlock
                         {
-                            Text = _viewModel?.Loc.UssdSecurityWarning ?? "Only dial codes from a trusted source. Some USSD codes can activate paid services.",
+                            Text = _viewModel?.Loc.UssdSecurityWarning ??
+                                "Only dial codes from a trusted source. Some USSD codes can activate paid services.",
                             TextWrapping = TextWrapping.Wrap
                         },
                         codeInput
@@ -471,7 +483,9 @@ public sealed partial class MainWindow : Window
             var code = codeInput.Text.Trim();
             if (!CarrierBalance.IsPlausibleCode(code))
             {
-                await ShowUssdResultAsync(_viewModel?.Loc.UssdInvalidCode ?? "Enter a valid USSD code, for example *323#.");
+                await ShowUssdResultAsync(
+                    _viewModel?.Loc.UssdInvalidCode ??
+                    "Enter a valid USSD code, for example *323#.");
                 return;
             }
 
@@ -485,7 +499,8 @@ public sealed partial class MainWindow : Window
                     var responseInput = new TextBox
                     {
                         Header = _viewModel?.Loc.UssdResponseLabel ?? "Your response",
-                        PlaceholderText = _viewModel?.Loc.UssdResponsePlaceholder ?? "Enter a menu option or response"
+                        PlaceholderText = _viewModel?.Loc.UssdResponsePlaceholder ??
+                            "Enter a menu option or response"
                     };
 
                     var promptDialog = new ContentDialog
@@ -514,10 +529,14 @@ public sealed partial class MainWindow : Window
                     using var cancellationRegistration = cancellationToken.Register(
                         () => DispatcherQueue.TryEnqueue(() =>
                         {
-                            try { promptDialog.Hide(); }
+                            try
+                            {
+                                promptDialog.Hide();
+                            }
                             catch (Exception hideException)
                             {
-                                _logger.LogDebug(hideException, "The USSD prompt dialog was already closed.");
+                                _logger.LogDebug(
+                                    hideException, "The USSD prompt dialog was already closed.");
                             }
                         }));
 
@@ -539,6 +558,10 @@ public sealed partial class MainWindow : Window
         {
             _logger.LogError(ex, "Could not complete the USSD dialler interaction.");
             await ShowUssdResultAsync($"USSD failed: {ex.Message} (0x{ex.HResult:X8})");
+        }
+        finally
+        {
+            _ussdInteractionActive = false;
         }
     }
 
@@ -573,11 +596,12 @@ public sealed partial class MainWindow : Window
 
     private async void CheckBalance_Click(object sender, RoutedEventArgs e)
     {
-        if (_viewModel is null)
+        if (_viewModel is null || _ussdInteractionActive)
         {
             return;
         }
 
+        _ussdInteractionActive = true;
         try
         {
             var input = new TextBox
@@ -621,6 +645,10 @@ public sealed partial class MainWindow : Window
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not show the balance dialog.");
+        }
+        finally
+        {
+            _ussdInteractionActive = false;
         }
     }
 
