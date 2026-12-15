@@ -107,5 +107,15 @@
   "BalanceChecking": "Asking the carrier…",
   "BalanceFailed": "Could not read the balance: {0}",
   "BalanceNoCode": "Enter the code your carrier uses for a balance enquiry, for example *101#.",
+  "UssdDialler": "USSD dialler",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Only dial codes from a trusted source. Some USSD codes can activate paid services.",
+  "UssdDial": "Dial",
+  "UssdResponseTitle": "Network response",
+  "UssdResponseLabel": "Your response",
+  "UssdResponsePlaceholder": "Enter a menu option or response",
+  "UssdResultTitle": "USSD response",
+  "UssdDemoMode": "USSD is unavailable in demo mode because the modem is not opened.",
+  "UssdInvalidCode": "Enter a valid USSD code, for example *323#.",
   "SendRefusedHint": "The carrier refused the message without giving a reason. An empty prepaid balance is the usual cause: receiving stays free, so incoming messages keep arriving normally."
 }
