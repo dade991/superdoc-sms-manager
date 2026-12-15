@@ -238,6 +238,36 @@ public static class CarrierUssd
                 logger?.LogDebug(cancelException, "Could not cancel the failed native USSD operation.");
             }
 
+            if (sessionOpen)
+            {
+                try
+                {
+                    session?.Close();
+                    sessionOpen = false;
+                }
+                catch (Exception closeException)
+                {
+                    logger?.LogDebug(closeException, "Could not close the failed USSD session.");
+                }
+            }
+
+            if (pendingOperation is not null)
+            {
+                try
+                {
+                    await pendingOperation.WaitAsync(TimeSpan.FromSeconds(5));
+                }
+                catch (TimeoutException)
+                {
+                    logger?.LogWarning(
+                        "Failed USSD operation for {Code} did not finish within five seconds after close.", code);
+                }
+                catch (Exception drainException)
+                {
+                    logger?.LogDebug(drainException, "Failed USSD operation completed with an error.");
+                }
+            }
+
             logger?.LogWarning(
                 ex, "USSD {Code} failed (HRESULT=0x{HResult:X8}).", code, ex.HResult);
             return UssdOperationResult.Failed(
