@@ -428,7 +428,7 @@ public sealed partial class MainWindow : Window
     {
         if (DemoMode.IsEnabled)
         {
-            await ShowUssdResultAsync("USSD is unavailable in demo mode because the modem is not opened.");
+            await ShowUssdResultAsync(_viewModel?.Loc.UssdDemoMode ?? "USSD is unavailable in demo mode because the modem is not opened.");
             return;
         }
 
@@ -436,15 +436,15 @@ public sealed partial class MainWindow : Window
         {
             var codeInput = new TextBox
             {
-                PlaceholderText = "*323#",
-                Header = "USSD code",
+                PlaceholderText = _viewModel?.Loc.UssdCodePlaceholder ?? "*323#",
+                Header = _viewModel?.Loc.BalanceCodeLabel ?? "USSD code",
                 Text = _viewModel?.BalanceUssdCode ?? string.Empty
             };
 
             var codeDialog = new ContentDialog
             {
                 XamlRoot = Content.XamlRoot,
-                Title = "USSD dialler",
+                Title = _viewModel?.Loc.UssdDialler ?? "USSD dialler",
                 Content = new StackPanel
                 {
                     Spacing = 8,
@@ -452,13 +452,13 @@ public sealed partial class MainWindow : Window
                     {
                         new TextBlock
                         {
-                            Text = "Only dial codes from a trusted source. Some USSD codes can activate paid services.",
+                            Text = _viewModel?.Loc.UssdSecurityWarning ?? "Only dial codes from a trusted source. Some USSD codes can activate paid services.",
                             TextWrapping = TextWrapping.Wrap
                         },
                         codeInput
                     }
                 },
-                PrimaryButtonText = "Dial",
+                PrimaryButtonText = _viewModel?.Loc.UssdDial ?? "Dial",
                 CloseButtonText = _viewModel?.Loc.Cancel ?? "Cancel",
                 DefaultButton = ContentDialogButton.Primary
             };
@@ -471,7 +471,7 @@ public sealed partial class MainWindow : Window
             var code = codeInput.Text.Trim();
             if (!CarrierBalance.IsPlausibleCode(code))
             {
-                await ShowUssdResultAsync("Enter a valid USSD code, for example *323#.");
+                await ShowUssdResultAsync(_viewModel?.Loc.UssdInvalidCode ?? "Enter a valid USSD code, for example *323#.");
                 return;
             }
 
@@ -484,14 +484,14 @@ public sealed partial class MainWindow : Window
 
                     var responseInput = new TextBox
                     {
-                        Header = "Your response",
-                        PlaceholderText = "Enter a menu option or response"
+                        Header = _viewModel?.Loc.UssdResponseLabel ?? "Your response",
+                        PlaceholderText = _viewModel?.Loc.UssdResponsePlaceholder ?? "Enter a menu option or response"
                     };
 
                     var promptDialog = new ContentDialog
                     {
                         XamlRoot = Content.XamlRoot,
-                        Title = "Network response",
+                        Title = _viewModel?.Loc.UssdResponseTitle ?? "Network response",
                         Content = new StackPanel
                         {
                             Spacing = 10,
@@ -506,13 +506,20 @@ public sealed partial class MainWindow : Window
                                 responseInput
                             }
                         },
-                        PrimaryButtonText = "Send",
+                        PrimaryButtonText = _viewModel?.Loc.Send ?? "Send",
                         CloseButtonText = _viewModel?.Loc.Cancel ?? "Cancel",
                         DefaultButton = ContentDialogButton.Primary
                     };
 
                     using var cancellationRegistration = cancellationToken.Register(
-                        () => DispatcherQueue.TryEnqueue(() => promptDialog.Hide()));
+                        () => DispatcherQueue.TryEnqueue(() =>
+                        {
+                            try { promptDialog.Hide(); }
+                            catch (Exception hideException)
+                            {
+                                _logger.LogDebug(hideException, "The USSD prompt dialog was already closed.");
+                            }
+                        }));
 
                     return await promptDialog.ShowAsync() == ContentDialogResult.Primary
                         ? responseInput.Text
@@ -542,7 +549,7 @@ public sealed partial class MainWindow : Window
             var dialog = new ContentDialog
             {
                 XamlRoot = Content.XamlRoot,
-                Title = "USSD response",
+                Title = _viewModel?.Loc.UssdResultTitle ?? "USSD response",
                 Content = new ScrollViewer
                 {
                     MaxHeight = 360,
