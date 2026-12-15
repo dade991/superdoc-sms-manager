@@ -540,7 +540,10 @@ public sealed partial class MainWindow : Window
                             }
                         }));
 
-                    return await promptDialog.ShowAsync() == ContentDialogResult.Primary
+                    var promptResult = await promptDialog.ShowAsync();
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    return promptResult == ContentDialogResult.Primary
                         ? responseInput.Text
                         : null;
                 },
