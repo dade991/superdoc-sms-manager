@@ -102,5 +102,15 @@
   "BalanceChecking": "Zapytanie do operatora…",
   "BalanceFailed": "Nie udało się odczytać salda: {0}",
   "BalanceNoCode": "Wpisz kod, którym operator sprawdza saldo, na przykład *101#.",
+  "UssdDialler": "Dialer USSD",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Wybieraj wyłącznie kody z zaufanego źródła. Niektóre kody USSD mogą aktywować płatne usługi.",
+  "UssdDial": "Wybierz",
+  "UssdResponseTitle": "Odpowiedź sieci",
+  "UssdResponseLabel": "Twoja odpowiedź",
+  "UssdResponsePlaceholder": "Wpisz opcję menu lub odpowiedź",
+  "UssdResultTitle": "Odpowiedź USSD",
+  "UssdDemoMode": "USSD jest niedostępne w trybie demonstracyjnym, ponieważ modem nie jest używany.",
+  "UssdInvalidCode": "Wpisz prawidłowy kod USSD, na przykład *323#.",
   "SendRefusedHint": "Operator odrzucił wiadomość bez podania powodu. Zwykle oznacza to wyczerpane środki na koncie: odbieranie pozostaje bezpłatne, więc wiadomości przychodzące nadal docierają."
 }
