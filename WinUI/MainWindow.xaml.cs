@@ -445,7 +445,19 @@ public sealed partial class MainWindow : Window
             {
                 XamlRoot = Content.XamlRoot,
                 Title = "USSD dialler",
-                Content = codeInput,
+                Content = new StackPanel
+                {
+                    Spacing = 8,
+                    Children =
+                    {
+                        new TextBlock
+                        {
+                            Text = "Only dial codes from a trusted source. Some USSD codes can activate paid services.",
+                            TextWrapping = TextWrapping.Wrap
+                        },
+                        codeInput
+                    }
+                },
                 PrimaryButtonText = "Dial",
                 CloseButtonText = _viewModel?.Loc.Cancel ?? "Cancel",
                 DefaultButton = ContentDialogButton.Primary
@@ -498,6 +510,9 @@ public sealed partial class MainWindow : Window
                         CloseButtonText = _viewModel?.Loc.Cancel ?? "Cancel",
                         DefaultButton = ContentDialogButton.Primary
                     };
+
+                    using var cancellationRegistration = cancellationToken.Register(
+                        () => DispatcherQueue.TryEnqueue(() => promptDialog.Hide()));
 
                     return await promptDialog.ShowAsync() == ContentDialogResult.Primary
                         ? responseInput.Text
