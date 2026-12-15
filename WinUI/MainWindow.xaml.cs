@@ -498,6 +498,7 @@ public sealed partial class MainWindow : Window
 
                     var responseInput = new TextBox
                     {
+                        MaxLength = 182,
                         Header = _viewModel?.Loc.UssdResponseLabel ?? "Your response",
                         PlaceholderText = _viewModel?.Loc.UssdResponsePlaceholder ??
                             "Enter a menu option or response"
