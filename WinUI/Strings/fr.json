@@ -107,5 +107,15 @@
   "BalanceChecking": "Interrogation de l'opérateur…",
   "BalanceFailed": "Impossible de lire le solde : {0}",
   "BalanceNoCode": "Saisissez le code utilisé par votre opérateur pour consulter le solde, par exemple *101#.",
+  "UssdDialler": "Composeur USSD",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Composez uniquement des codes provenant d’une source fiable. Certains codes USSD peuvent activer des services payants.",
+  "UssdDial": "Composer",
+  "UssdResponseTitle": "Réponse du réseau",
+  "UssdResponseLabel": "Votre réponse",
+  "UssdResponsePlaceholder": "Saisissez une option du menu ou une réponse",
+  "UssdResultTitle": "Réponse USSD",
+  "UssdDemoMode": "L’USSD n’est pas disponible en mode démo, car le modem n’est pas utilisé.",
+  "UssdInvalidCode": "Saisissez un code USSD valide, par exemple *323#.",
   "SendRefusedHint": "L'opérateur a refusé le message sans indiquer de raison. La cause habituelle est un solde prépayé épuisé : la réception reste gratuite, les messages entrants continuent donc d'arriver."
 }

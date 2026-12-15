@@ -102,5 +102,15 @@
   "BalanceChecking": "Provider wordt geraadpleegd…",
   "BalanceFailed": "Kon het saldo niet lezen: {0}",
   "BalanceNoCode": "Voer de code in waarmee uw provider het saldo opvraagt, bijvoorbeeld *101#.",
+  "UssdDialler": "USSD-kiezer",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Kies alleen codes van een betrouwbare bron. Sommige USSD-codes kunnen betaalde diensten activeren.",
+  "UssdDial": "Bellen",
+  "UssdResponseTitle": "Netwerkreactie",
+  "UssdResponseLabel": "Je antwoord",
+  "UssdResponsePlaceholder": "Voer een menuoptie of antwoord in",
+  "UssdResultTitle": "USSD-reactie",
+  "UssdDemoMode": "USSD is niet beschikbaar in de demomodus omdat de modem niet wordt gebruikt.",
+  "UssdInvalidCode": "Voer een geldige USSD-code in, bijvoorbeeld *323#.",
   "SendRefusedHint": "De provider heeft het bericht geweigerd zonder reden. Meestal is het prepaidsaldo op: ontvangen blijft gratis, dus inkomende berichten komen gewoon binnen."
 }

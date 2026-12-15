@@ -106,6 +106,10 @@ and delete `app\`.
 - **Balance enquiry.** Asks the carrier over USSD and shows its reply verbatim — no parsing, so
   it works whatever your operator writes and in whatever language. The USSD code is
   carrier-specific and editable; Vietnam defaults to `*101#`.
+- **USSD dialler.** Dials carrier-defined codes, displays the network's reply, and supports
+  interactive menus that ask for a follow-up response. A warning is shown before dialling
+  because some codes can activate paid services. The balance enquiry shares the same
+  serialized USSD session channel, so the two features cannot race each other.
 - **Notifications** for incoming messages while the window is hidden.
 - **Delete** single messages, several at once, or whole threads — behind a confirmation dialog.
 - **Emoji picker** in the composer, with a live counter showing characters, segments and
@@ -235,8 +239,16 @@ the app asks the carrier for the balance over
 `Windows.Networking.NetworkOperators.UssdSession` and shows the reply, rather than leaving the
 user to suspect their own software.
 
-The USSD API works from an unpackaged process, which was not obvious given that
-`cellularMessaging` is denied to a sideloaded package on the same machine.
+USSD has been observed working from an unpackaged process on the tested machine, even
+though `cellularMessaging` is denied to a sideloaded package on that machine. This observation
+does not establish support for every modem or Windows installation.
+
+**Platform caveat:** Microsoft's API reference documents `UssdSession` for desktop MBIM modems,
+but limits its supported app model to mobile-operator apps and UWP apps with carrier-granted
+privileges. It lists the `cellularDeviceControl` and `cellularDeviceIdentity` capabilities,
+and Store distribution requires special approval. The unpackaged build has worked on some
+hardware, but this is not a guarantee for every modem or Windows configuration. Validate USSD
+on the target device and carrier before relying on it.
 
 ### Timestamps must be stored in UTC
 

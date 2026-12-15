@@ -102,5 +102,15 @@
   "BalanceChecking": "Operatöre soruluyor…",
   "BalanceFailed": "Bakiye okunamadı: {0}",
   "BalanceNoCode": "Operatörünüzün bakiye sorgulama kodunu girin, örneğin *101#.",
+  "UssdDialler": "USSD arayıcısı",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Yalnızca güvenilir kaynaklardan aldığınız kodları arayın. Bazı USSD kodları ücretli hizmetleri etkinleştirebilir.",
+  "UssdDial": "Ara",
+  "UssdResponseTitle": "Şebeke yanıtı",
+  "UssdResponseLabel": "Yanıtınız",
+  "UssdResponsePlaceholder": "Bir menü seçeneği veya yanıt girin",
+  "UssdResultTitle": "USSD yanıtı",
+  "UssdDemoMode": "Modem kullanılmadığı için USSD demo modunda kullanılamaz.",
+  "UssdInvalidCode": "Geçerli bir USSD kodu girin; örneğin *323#.",
   "SendRefusedHint": "Operatör mesajı gerekçe belirtmeden reddetti. En yaygın neden biten ön ödemeli bakiyedir: almak ücretsiz olduğu için gelen mesajlar normal şekilde ulaşmaya devam eder."
 }

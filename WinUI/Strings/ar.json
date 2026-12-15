@@ -107,5 +107,15 @@
   "BalanceChecking": "جارٍ سؤال المشغّل…",
   "BalanceFailed": "تعذّرت قراءة الرصيد: {0}",
   "BalanceNoCode": "أدخل الرمز الذي يستخدمه مشغّلك للاستعلام عن الرصيد، مثل ‎*101#‎.",
+  "UssdDialler": "طالب USSD",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "استخدم فقط رموزاً من مصدر موثوق. قد تؤدي بعض رموز USSD إلى تفعيل خدمات مدفوعة.",
+  "UssdDial": "اتصال",
+  "UssdResponseTitle": "رد الشبكة",
+  "UssdResponseLabel": "ردّك",
+  "UssdResponsePlaceholder": "أدخل خياراً من القائمة أو رداً",
+  "UssdResultTitle": "استجابة USSD",
+  "UssdDemoMode": "USSD غير متاح في الوضع التجريبي لأن المودم غير مُفعّل.",
+  "UssdInvalidCode": "أدخل رمز USSD صالحاً، مثل *323#.",
   "SendRefusedHint": "رفض المشغّل الرسالة دون ذكر سبب. السبب المعتاد هو نفاد رصيد الدفع المسبق: الاستقبال يبقى مجانيًا، لذا تستمر الرسائل الواردة في الوصول."
 }

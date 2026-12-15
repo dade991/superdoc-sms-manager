@@ -24,6 +24,7 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Set once the user really wants to quit, so closing stops hiding to the tray.</summary>
     private bool _exiting;
+    private bool _ussdInteractionActive;
 
     public MainWindow()
     {
@@ -419,13 +420,192 @@ public sealed partial class MainWindow : Window
     /// Asks the carrier what the account balance is, letting the user correct the USSD code
     /// first because it differs per carrier and the app can only guess for a few countries.
     /// </summary>
-    private async void CheckBalance_Click(object sender, RoutedEventArgs e)
+
+    /// <summary>
+    /// Opens a general-purpose USSD dialler. Network menus are answered in separate dialogs
+    /// while the same UssdSession remains open.
+    /// </summary>
+    private async void UssdDialler_Click(object sender, RoutedEventArgs e)
     {
-        if (_viewModel is null)
+        // WinUI permits only one ContentDialog per XamlRoot. Keep this guard shared with the
+        // balance-code dialog so a second click cannot overlap a live network prompt.
+        if (_ussdInteractionActive)
         {
             return;
         }
 
+        _ussdInteractionActive = true;
+        try
+        {
+            if (DemoMode.IsEnabled)
+            {
+                await ShowUssdResultAsync(
+                    _viewModel?.Loc.UssdDemoMode ??
+                    "USSD is unavailable in demo mode because the modem is not opened.");
+                return;
+            }
+
+            var codeInput = new TextBox
+            {
+                PlaceholderText = _viewModel?.Loc.UssdCodePlaceholder ?? "*323#",
+                Header = _viewModel?.Loc.BalanceCodeLabel ?? "USSD code",
+                Text = _viewModel?.BalanceUssdCode ?? string.Empty
+            };
+
+            var codeDialog = new ContentDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = _viewModel?.Loc.UssdDialler ?? "USSD dialler",
+                Content = new StackPanel
+                {
+                    Spacing = 8,
+                    Children =
+                    {
+                        new TextBlock
+                        {
+                            Text = _viewModel?.Loc.UssdSecurityWarning ??
+                                "Only dial codes from a trusted source. Some USSD codes can activate paid services.",
+                            TextWrapping = TextWrapping.Wrap
+                        },
+                        codeInput
+                    }
+                },
+                PrimaryButtonText = _viewModel?.Loc.UssdDial ?? "Dial",
+                CloseButtonText = _viewModel?.Loc.Cancel ?? "Cancel",
+                DefaultButton = ContentDialogButton.Primary
+            };
+
+            if (await codeDialog.ShowAsync() != ContentDialogResult.Primary)
+            {
+                return;
+            }
+
+            var code = codeInput.Text.Trim();
+            if (!CarrierBalance.IsPlausibleCode(code))
+            {
+                await ShowUssdResultAsync(
+                    _viewModel?.Loc.UssdInvalidCode ??
+                    "Enter a valid USSD code, for example *323#.");
+                return;
+            }
+
+            _logger.LogInformation("Starting interactive USSD request for {Code}.", code);
+            var result = await CarrierUssd.ExecuteAsync(
+                code,
+                async (networkPrompt, cancellationToken) =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    var responseInput = new TextBox
+                    {
+                        MaxLength = 182,
+                        Header = _viewModel?.Loc.UssdResponseLabel ?? "Your response",
+                        PlaceholderText = _viewModel?.Loc.UssdResponsePlaceholder ??
+                            "Enter a menu option or response"
+                    };
+
+                    var promptDialog = new ContentDialog
+                    {
+                        XamlRoot = Content.XamlRoot,
+                        Title = _viewModel?.Loc.UssdResponseTitle ?? "Network response",
+                        Content = new StackPanel
+                        {
+                            Spacing = 10,
+                            Children =
+                            {
+                                new TextBlock
+                                {
+                                    Text = networkPrompt,
+                                    TextWrapping = TextWrapping.Wrap,
+                                    IsTextSelectionEnabled = true
+                                },
+                                responseInput
+                            }
+                        },
+                        PrimaryButtonText = _viewModel?.Loc.Send ?? "Send",
+                        CloseButtonText = _viewModel?.Loc.Cancel ?? "Cancel",
+                        DefaultButton = ContentDialogButton.Primary
+                    };
+
+                    using var cancellationRegistration = cancellationToken.Register(
+                        () => DispatcherQueue.TryEnqueue(() =>
+                        {
+                            try
+                            {
+                                promptDialog.Hide();
+                            }
+                            catch (Exception hideException)
+                            {
+                                _logger.LogDebug(
+                                    hideException, "The USSD prompt dialog was already closed.");
+                            }
+                        }));
+
+                    var promptResult = await promptDialog.ShowAsync();
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    return promptResult == ContentDialogResult.Primary
+                        ? responseInput.Text
+                        : null;
+                },
+                _logger);
+
+            var output = result.Succeeded
+                ? result.Text
+                : string.IsNullOrWhiteSpace(result.Text)
+                    ? result.Error ?? "USSD request failed."
+                    : $"{result.Error}{Environment.NewLine}{Environment.NewLine}{result.Text}";
+
+            await ShowUssdResultAsync(output);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not complete the USSD dialler interaction.");
+            await ShowUssdResultAsync($"USSD failed: {ex.Message} (0x{ex.HResult:X8})");
+        }
+        finally
+        {
+            _ussdInteractionActive = false;
+        }
+    }
+
+    private async Task ShowUssdResultAsync(string message)
+    {
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = _viewModel?.Loc.UssdResultTitle ?? "USSD response",
+                Content = new ScrollViewer
+                {
+                    MaxHeight = 360,
+                    Content = new TextBlock
+                    {
+                        Text = message,
+                        TextWrapping = TextWrapping.Wrap,
+                        IsTextSelectionEnabled = true
+                    }
+                },
+                CloseButtonText = _viewModel?.Loc.Cancel ?? "Close"
+            };
+
+            await dialog.ShowAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not show the USSD response dialog.");
+        }
+    }
+
+    private async void CheckBalance_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel is null || _ussdInteractionActive)
+        {
+            return;
+        }
+
+        _ussdInteractionActive = true;
         try
         {
             var input = new TextBox
@@ -470,10 +650,23 @@ public sealed partial class MainWindow : Window
         {
             _logger.LogError(ex, "Could not show the balance dialog.");
         }
+        finally
+        {
+            _ussdInteractionActive = false;
+        }
     }
 
     private async Task<bool> ConfirmDestructiveAsync(string title, string message)
     {
+        if (_ussdInteractionActive)
+        {
+            // Do not let an existing delete command open a second ContentDialog over an active
+            // USSD prompt. Returning false means the destructive operation remains cancelled.
+            _logger.LogDebug("A confirmation dialog was suppressed because another dialog is active.");
+            return false;
+        }
+
+        _ussdInteractionActive = true;
         try
         {
             var dialog = new ContentDialog
@@ -495,6 +688,10 @@ public sealed partial class MainWindow : Window
             // A dialog that cannot be shown must not become a silent delete.
             _logger.LogError(ex, "Could not show the confirmation dialog; treating as cancelled.");
             return false;
+        }
+        finally
+        {
+            _ussdInteractionActive = false;
         }
     }
 }

@@ -107,5 +107,15 @@
   "BalanceChecking": "通信事業者に問い合わせ中…",
   "BalanceFailed": "残高を取得できませんでした: {0}",
   "BalanceNoCode": "残高照会に使う通信事業者のコードを入力してください（例: *101#）。",
+  "UssdDialler": "USSDダイヤラー",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "信頼できる情報源のコードだけを入力してください。一部のUSSDコードは有料サービスを有効にする場合があります。",
+  "UssdDial": "発信",
+  "UssdResponseTitle": "ネットワークからの応答",
+  "UssdResponseLabel": "返信",
+  "UssdResponsePlaceholder": "メニュー項目または返信を入力",
+  "UssdResultTitle": "USSD応答",
+  "UssdDemoMode": "デモモードではモデムを使用しないため、USSDは利用できません。",
+  "UssdInvalidCode": "有効なUSSDコードを入力してください（例：*323#）。",
   "SendRefusedHint": "通信事業者が理由を示さずに送信を拒否しました。最も多い原因はプリペイド残高切れです。受信は無料のため、着信は通常どおり届きます。"
 }

@@ -102,5 +102,15 @@
   "BalanceChecking": "Menanyakan operator…",
   "BalanceFailed": "Tidak bisa membaca pulsa: {0}",
   "BalanceNoCode": "Masukkan kode yang dipakai operator Anda untuk cek pulsa, misalnya *101#.",
+  "UssdDialler": "Pemanggil USSD",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Gunakan hanya kode dari sumber tepercaya. Beberapa kode USSD dapat mengaktifkan layanan berbayar.",
+  "UssdDial": "Panggil",
+  "UssdResponseTitle": "Respons jaringan",
+  "UssdResponseLabel": "Respons Anda",
+  "UssdResponsePlaceholder": "Masukkan pilihan menu atau respons",
+  "UssdResultTitle": "Respons USSD",
+  "UssdDemoMode": "USSD tidak tersedia dalam mode demo karena modem tidak digunakan.",
+  "UssdInvalidCode": "Masukkan kode USSD yang valid, misalnya *323#.",
   "SendRefusedHint": "Operator menolak pesan tanpa memberi alasan. Penyebab paling umum adalah pulsa habis: menerima tetap gratis, jadi pesan masuk tetap sampai seperti biasa."
 }

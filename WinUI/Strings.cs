@@ -228,6 +228,26 @@ public sealed class Strings : INotifyPropertyChanged
 
     public string BalanceNoCode => Text(nameof(BalanceNoCode));
 
+    public string UssdDialler => Text(nameof(UssdDialler));
+
+    public string UssdCodePlaceholder => Text(nameof(UssdCodePlaceholder));
+
+    public string UssdSecurityWarning => Text(nameof(UssdSecurityWarning));
+
+    public string UssdDial => Text(nameof(UssdDial));
+
+    public string UssdResponseTitle => Text(nameof(UssdResponseTitle));
+
+    public string UssdResponseLabel => Text(nameof(UssdResponseLabel));
+
+    public string UssdResponsePlaceholder => Text(nameof(UssdResponsePlaceholder));
+
+    public string UssdResultTitle => Text(nameof(UssdResultTitle));
+
+    public string UssdDemoMode => Text(nameof(UssdDemoMode));
+
+    public string UssdInvalidCode => Text(nameof(UssdInvalidCode));
+
     public string SendRefusedHint => Text(nameof(SendRefusedHint));
 
     public string BalanceFailed(string error) => Format("BalanceFailed", error);

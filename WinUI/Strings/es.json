@@ -107,5 +107,15 @@
   "BalanceChecking": "Consultando al operador…",
   "BalanceFailed": "No se pudo leer el saldo: {0}",
   "BalanceNoCode": "Escribe el código que tu operador usa para consultar el saldo, por ejemplo *101#.",
+  "UssdDialler": "Marcador USSD",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Marca solo códigos de fuentes fiables. Algunos códigos USSD pueden activar servicios de pago.",
+  "UssdDial": "Marcar",
+  "UssdResponseTitle": "Respuesta de la red",
+  "UssdResponseLabel": "Tu respuesta",
+  "UssdResponsePlaceholder": "Introduce una opción del menú o una respuesta",
+  "UssdResultTitle": "Respuesta USSD",
+  "UssdDemoMode": "USSD no está disponible en el modo de demostración porque el módem no se utiliza.",
+  "UssdInvalidCode": "Introduce un código USSD válido, por ejemplo, *323#.",
   "SendRefusedHint": "El operador rechazó el mensaje sin dar un motivo. La causa habitual es un saldo de prepago agotado: recibir sigue siendo gratuito, así que los mensajes entrantes continúan llegando."
 }
