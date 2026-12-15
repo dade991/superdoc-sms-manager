@@ -239,8 +239,9 @@ the app asks the carrier for the balance over
 `Windows.Networking.NetworkOperators.UssdSession` and shows the reply, rather than leaving the
 user to suspect their own software.
 
-The USSD API works from an unpackaged process, which was not obvious given that
-`cellularMessaging` is denied to a sideloaded package on the same machine.
+USSD has been observed working from an unpackaged process on the tested machine, even
+though `cellularMessaging` is denied to a sideloaded package on that machine. This observation
+does not establish support for every modem or Windows installation.
 
 **Platform caveat:** Microsoft's API reference documents `UssdSession` for desktop MBIM modems,
 but limits its supported app model to mobile-operator apps and UWP apps with carrier-granted
