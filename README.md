@@ -242,6 +242,13 @@ user to suspect their own software.
 The USSD API works from an unpackaged process, which was not obvious given that
 `cellularMessaging` is denied to a sideloaded package on the same machine.
 
+**Platform caveat:** Microsoft's API reference documents `UssdSession` for desktop MBIM modems,
+but limits its supported app model to mobile-operator apps and UWP apps with carrier-granted
+privileges. It lists the `cellularDeviceControl` and `cellularDeviceIdentity` capabilities,
+and Store distribution requires special approval. The unpackaged build has worked on some
+hardware, but this is not a guarantee for every modem or Windows configuration. Validate USSD
+on the target device and carrier before relying on it.
+
 ### Timestamps must be stored in UTC
 
 Outgoing rows were stamped with `UtcNow` (+00:00) while inbound rows carried the modem's local
