@@ -40,13 +40,19 @@ public static class CarrierUssd
         }
         catch (OperationCanceledException)
         {
-            return UssdOperationResult.Failed("Timed out while waiting for another USSD session to finish.");
+            return UssdOperationResult.Failed(
+                cancellationToken.IsCancellationRequested
+                    ? "USSD session cancelled while waiting for another request."
+                    : "Timed out while waiting for another USSD session to finish.");
         }
 
         UssdSession? session = null;
         var sessionOpen = false;
+        Task<UssdReply>? pendingOperation = null;
         try
         {
+            timeout.Token.ThrowIfCancellationRequested();
+
             var accounts = MobileBroadbandAccount.AvailableNetworkAccountIds;
             if (accounts.Count == 0)
             {
@@ -60,11 +66,17 @@ public static class CarrierUssd
             var outgoing = code.Trim();
             for (var promptNumber = 0; promptNumber <= MaxNetworkPrompts; promptNumber++)
             {
-                // Task.Run gives the WinRT operation a Task wrapper so the overall exchange can
-                // enforce a timeout even if the modem driver never completes its callback.
-                var pending = Task.Run(async () =>
-                    await activeSession.SendMessageAndGetReplyAsync(new UssdMessage(outgoing)));
-                var reply = await pending.WaitAsync(timeout.Token);
+                timeout.Token.ThrowIfCancellationRequested();
+
+                // UssdSession is an MTA WinRT object. Run its async call on the thread pool and
+                // keep the underlying operation so we can close the session and drain it if the
+                // overall timeout or the user's cancellation fires.
+                pendingOperation = Task.Run(
+                    async () => await activeSession.SendMessageAndGetReplyAsync(new UssdMessage(outgoing)),
+                    timeout.Token);
+
+                var reply = await pendingOperation.WaitAsync(timeout.Token);
+                pendingOperation = null;
                 var text = reply.Message?.PayloadAsText?.Trim() ?? string.Empty;
 
                 switch (reply.ResultCode)
@@ -140,6 +152,43 @@ public static class CarrierUssd
         }
         catch (OperationCanceledException)
         {
+            // Close first: Microsoft documents that an unused USSD session can block every
+            // other local client until it times out. Closing the session also asks the modem to
+            // stop any outstanding request before the process-wide gate is released.
+            if (sessionOpen)
+            {
+                try
+                {
+                    session?.Close();
+                    sessionOpen = false;
+                }
+                catch (Exception closeException)
+                {
+                    logger?.LogWarning(
+                        closeException, "Could not close the cancelled USSD session (HRESULT=0x{HResult:X8}).",
+                        closeException.HResult);
+                }
+            }
+
+            // Observe the in-flight operation after Close. Most drivers complete it immediately;
+            // the grace period avoids releasing our in-process gate while it is still unwinding.
+            if (pendingOperation is not null)
+            {
+                try
+                {
+                    await pendingOperation.WaitAsync(TimeSpan.FromSeconds(5));
+                }
+                catch (TimeoutException)
+                {
+                    logger?.LogWarning(
+                        "USSD operation for {Code} did not finish within five seconds after session close.", code);
+                }
+                catch (Exception drainException)
+                {
+                    logger?.LogDebug(drainException, "Cancelled USSD operation finished with an error.");
+                }
+            }
+
             logger?.LogWarning("USSD {Code} timed out or was cancelled.", code);
             return UssdOperationResult.Failed(
                 cancellationToken.IsCancellationRequested
