@@ -107,5 +107,15 @@
   "BalanceChecking": "正在询问运营商…",
   "BalanceFailed": "无法读取余额：{0}",
   "BalanceNoCode": "请输入运营商用于查询余额的代码，例如 *101#。",
+  "UssdDialler": "USSD拨号器",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "请仅拨打来自可信来源的代码。某些USSD代码可能会开通收费服务。",
+  "UssdDial": "拨号",
+  "UssdResponseTitle": "网络回复",
+  "UssdResponseLabel": "你的回复",
+  "UssdResponsePlaceholder": "输入菜单选项或回复内容",
+  "UssdResultTitle": "USSD回复",
+  "UssdDemoMode": "演示模式下不会使用调制解调器，因此无法使用USSD。",
+  "UssdInvalidCode": "请输入有效的USSD代码，例如 *323#。",
   "SendRefusedHint": "运营商拒绝了这条短信且未说明原因。最常见的原因是预付费余额已用尽：接收短信免费，因此来信仍能正常收到。"
 }
