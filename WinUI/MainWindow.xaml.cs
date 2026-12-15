@@ -419,6 +419,136 @@ public sealed partial class MainWindow : Window
     /// Asks the carrier what the account balance is, letting the user correct the USSD code
     /// first because it differs per carrier and the app can only guess for a few countries.
     /// </summary>
+
+    /// <summary>
+    /// Opens a general-purpose USSD dialler. Network menus are answered in separate dialogs
+    /// while the same UssdSession remains open.
+    /// </summary>
+    private async void UssdDialler_Click(object sender, RoutedEventArgs e)
+    {
+        if (DemoMode.IsEnabled)
+        {
+            await ShowUssdResultAsync("USSD is unavailable in demo mode because the modem is not opened.");
+            return;
+        }
+
+        try
+        {
+            var codeInput = new TextBox
+            {
+                PlaceholderText = "*323#",
+                Header = "USSD code",
+                Text = _viewModel?.BalanceUssdCode ?? string.Empty
+            };
+
+            var codeDialog = new ContentDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = "USSD dialler",
+                Content = codeInput,
+                PrimaryButtonText = "Dial",
+                CloseButtonText = _viewModel?.Loc.Cancel ?? "Cancel",
+                DefaultButton = ContentDialogButton.Primary
+            };
+
+            if (await codeDialog.ShowAsync() != ContentDialogResult.Primary)
+            {
+                return;
+            }
+
+            var code = codeInput.Text.Trim();
+            if (!CarrierBalance.IsPlausibleCode(code))
+            {
+                await ShowUssdResultAsync("Enter a valid USSD code, for example *323#.");
+                return;
+            }
+
+            _logger.LogInformation("Starting interactive USSD request for {Code}.", code);
+            var result = await CarrierUssd.ExecuteAsync(
+                code,
+                async (networkPrompt, cancellationToken) =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    var responseInput = new TextBox
+                    {
+                        Header = "Your response",
+                        PlaceholderText = "Enter a menu option or response"
+                    };
+
+                    var promptDialog = new ContentDialog
+                    {
+                        XamlRoot = Content.XamlRoot,
+                        Title = "Network response",
+                        Content = new StackPanel
+                        {
+                            Spacing = 10,
+                            Children =
+                            {
+                                new TextBlock
+                                {
+                                    Text = networkPrompt,
+                                    TextWrapping = TextWrapping.Wrap,
+                                    IsTextSelectionEnabled = true
+                                },
+                                responseInput
+                            }
+                        },
+                        PrimaryButtonText = "Send",
+                        CloseButtonText = _viewModel?.Loc.Cancel ?? "Cancel",
+                        DefaultButton = ContentDialogButton.Primary
+                    };
+
+                    return await promptDialog.ShowAsync() == ContentDialogResult.Primary
+                        ? responseInput.Text
+                        : null;
+                },
+                _logger);
+
+            var output = result.Succeeded
+                ? result.Text
+                : string.IsNullOrWhiteSpace(result.Text)
+                    ? result.Error ?? "USSD request failed."
+                    : $"{result.Error}{Environment.NewLine}{Environment.NewLine}{result.Text}";
+
+            await ShowUssdResultAsync(output);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not complete the USSD dialler interaction.");
+            await ShowUssdResultAsync($"USSD failed: {ex.Message} (0x{ex.HResult:X8})");
+        }
+    }
+
+    private async Task ShowUssdResultAsync(string message)
+    {
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = "USSD response",
+                Content = new ScrollViewer
+                {
+                    MaxHeight = 360,
+                    Content = new TextBlock
+                    {
+                        Text = message,
+                        TextWrapping = TextWrapping.Wrap,
+                        IsTextSelectionEnabled = true
+                    }
+                },
+                CloseButtonText = _viewModel?.Loc.Cancel ?? "Close"
+            };
+
+            await dialog.ShowAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not show the USSD response dialog.");
+        }
+    }
+
     private async void CheckBalance_Click(object sender, RoutedEventArgs e)
     {
         if (_viewModel is null)
