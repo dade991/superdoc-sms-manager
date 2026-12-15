@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Windows.Networking.NetworkOperators;
 
 namespace SuperDoc.Sms.Services;
 
@@ -7,116 +6,47 @@ namespace SuperDoc.Sms.Services;
 public readonly record struct CarrierBalanceResult(bool Succeeded, string Text, string? Error)
 {
     public static CarrierBalanceResult Ok(string text) => new(true, text, null);
-
     public static CarrierBalanceResult Failed(string error) => new(false, string.Empty, error);
 }
 
-/// <summary>
-/// Asks the carrier for the account balance over USSD.
-/// </summary>
-/// <remarks>
-/// This exists because of a failure that took a long time to explain. Sending stopped working
-/// with nothing but <c>modem=Other, network=0, transport=0, transient=False</c> — the modem was
-/// connected, registered and had good signal, and incoming messages kept arriving normally. The
-/// cause was an exhausted prepaid balance: receiving costs nothing, so only the sending half
-/// stops, and the modem is told "no" without being told why.
-///
-/// The reply is deliberately **not parsed**. Every carrier words it differently and in its own
-/// language, and a parser that guesses wrong about whether the balance is zero is worse than no
-/// parser at all. The carrier's own sentence is shown to the user verbatim.
-/// </remarks>
+/// <summary>Carrier-specific balance enquiry built on the shared USSD session service.</summary>
 public sealed class CarrierBalance(ILogger? logger = null)
 {
-    private readonly ILogger? _logger = logger;
-
-    /// <summary>Setting holding the USSD code to dial; carrier-specific, so the user can edit it.</summary>
     public const string UssdCodeSetting = "carrier.balanceUssd";
 
     /// <summary>
-    /// A balance-enquiry code for a country, or empty when none is known.
+    /// Only includes a code known to be a read-only balance enquiry across the country's networks.
+    /// Other carriers must be configured by the user.
     /// </summary>
-    /// <remarks>
-    /// Deliberately tiny. A balance code belongs to a carrier, not a country, and dialling a
-    /// wrong one is not merely useless — USSD codes do things. Only codes that are the same
-    /// across a country's networks and are known to be read-only enquiries belong here;
-    /// everything else is left for the user to fill in.
-    /// </remarks>
     public static string DefaultCodeForCountry(string? countryCallingCode) => countryCallingCode switch
     {
-        // Viettel, MobiFone and VinaPhone all use *101# for a balance enquiry.
         "84" => "*101#",
         _ => string.Empty
     };
 
-    /// <summary>True when the value looks like a USSD code and not something else entirely.</summary>
+    /// <summary>True when the value has the basic shape of a USSD string.</summary>
     public static bool IsPlausibleCode(string? code)
     {
         var trimmed = code?.Trim();
-        if (string.IsNullOrEmpty(trimmed) || trimmed.Length > 24)
+        if (string.IsNullOrEmpty(trimmed) || trimmed.Length > 24 ||
+            (!trimmed.StartsWith('*') && !trimmed.StartsWith('#')))
         {
             return false;
         }
 
-        // A USSD string is * or # delimited digits: *101#, *101*1#, #123#. Anything else is a
-        // typo, and this is not a field to be relaxed about - it is dialled at the network.
-        if (!trimmed.StartsWith('*') && !trimmed.StartsWith('#'))
-        {
-            return false;
-        }
-
-        return trimmed.EndsWith('#') && trimmed.All(c => char.IsDigit(c) || c is '*' or '#');
+        return trimmed.EndsWith('#') &&
+               trimmed.All(c => char.IsDigit(c) || c is '*' or '#');
     }
 
-    /// <summary>
-    /// Dials <paramref name="code"/> and returns the carrier's reply.
-    /// </summary>
+    /// <summary>Runs a balance enquiry. Interactive carrier menus belong in the USSD dialler.</summary>
     public async Task<CarrierBalanceResult> QueryAsync(string code)
     {
-        if (!IsPlausibleCode(code))
-        {
-            return CarrierBalanceResult.Failed($"'{code}' is not a USSD code, e.g. *101#.");
-        }
-
-        UssdSession? session = null;
-        try
-        {
-            var accounts = MobileBroadbandAccount.AvailableNetworkAccountIds;
-            if (accounts.Count == 0)
-            {
-                return CarrierBalanceResult.Failed("No mobile broadband account is available.");
-            }
-
-            session = UssdSession.CreateFromNetworkAccountId(accounts[0]);
-            var reply = await session.SendMessageAndGetReplyAsync(new UssdMessage(code.Trim()));
-
-            var text = reply.Message?.PayloadAsText?.Trim() ?? string.Empty;
-            if (text.Length == 0)
-            {
-                return CarrierBalanceResult.Failed($"The network replied with no text ({reply.ResultCode}).");
-            }
-
-            // The reply carries the subscriber's own number and balance, so it is never logged.
-            _logger?.LogInformation(
-                "Balance enquiry {Code} returned {Length} characters ({ResultCode}).",
-                code, text.Length, reply.ResultCode);
-
-            return CarrierBalanceResult.Ok(text);
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogWarning(ex, "Balance enquiry {Code} failed.", code);
-            return CarrierBalanceResult.Failed(ex.Message);
-        }
-        finally
-        {
-            try
-            {
-                session?.Close();
-            }
-            catch (Exception)
-            {
-                // Closing a session the network already tore down is not worth reporting.
-            }
-        }
+        var result = await CarrierUssd.ExecuteAsync(code, logger: logger);
+        return result.Succeeded
+            ? CarrierBalanceResult.Ok(result.Text)
+            : CarrierBalanceResult.Failed(
+                result.Text.Length > 0 && result.Error is not null
+                    ? $"{result.Error} Network response: {result.Text}"
+                    : result.Error ?? "USSD request failed.");
     }
 }
