@@ -692,4 +692,5 @@ public sealed partial class MainWindow : Window
         {
             _ussdInteractionActive = false;
         }
-    }}
+    }
+}
