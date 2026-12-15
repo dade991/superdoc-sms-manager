@@ -102,5 +102,15 @@
   "BalanceChecking": "Interrogazione dell'operatore…",
   "BalanceFailed": "Impossibile leggere il credito: {0}",
   "BalanceNoCode": "Inserisci il codice che il tuo operatore usa per il saldo, ad esempio *101#.",
+  "UssdDialler": "Compositore USSD",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Componi solo codici provenienti da fonti affidabili. Alcuni codici USSD possono attivare servizi a pagamento.",
+  "UssdDial": "Componi",
+  "UssdResponseTitle": "Risposta della rete",
+  "UssdResponseLabel": "La tua risposta",
+  "UssdResponsePlaceholder": "Inserisci un'opzione del menu o una risposta",
+  "UssdResultTitle": "Risposta USSD",
+  "UssdDemoMode": "USSD non è disponibile in modalità demo perché il modem non viene utilizzato.",
+  "UssdInvalidCode": "Inserisci un codice USSD valido, ad esempio *323#.",
   "SendRefusedHint": "L'operatore ha rifiutato il messaggio senza indicare un motivo. La causa più comune è il credito prepagato esaurito: ricevere resta gratuito, quindi i messaggi in arrivo continuano ad arrivare."
 }
