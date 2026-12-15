@@ -657,6 +657,15 @@ public sealed partial class MainWindow : Window
 
     private async Task<bool> ConfirmDestructiveAsync(string title, string message)
     {
+        if (_ussdInteractionActive)
+        {
+            // Do not let an existing delete command open a second ContentDialog over an active
+            // USSD prompt. Returning false means the destructive operation remains cancelled.
+            _logger.LogDebug("A confirmation dialog was suppressed because another dialog is active.");
+            return false;
+        }
+
+        _ussdInteractionActive = true;
         try
         {
             var dialog = new ContentDialog
@@ -679,5 +688,8 @@ public sealed partial class MainWindow : Window
             _logger.LogError(ex, "Could not show the confirmation dialog; treating as cancelled.");
             return false;
         }
-    }
-}
+        finally
+        {
+            _ussdInteractionActive = false;
+        }
+    }}
