@@ -107,5 +107,15 @@
   "BalanceChecking": "Đang hỏi nhà mạng…",
   "BalanceFailed": "Không đọc được số dư: {0}",
   "BalanceNoCode": "Nhập mã tra cứu số dư của nhà mạng, ví dụ *101#.",
+  "UssdDialler": "Trình quay số USSD",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Chỉ nhập mã từ nguồn đáng tin cậy. Một số mã USSD có thể kích hoạt dịch vụ tính phí.",
+  "UssdDial": "Gọi",
+  "UssdResponseTitle": "Phản hồi từ mạng",
+  "UssdResponseLabel": "Phản hồi của bạn",
+  "UssdResponsePlaceholder": "Nhập lựa chọn trong menu hoặc câu trả lời",
+  "UssdResultTitle": "Phản hồi USSD",
+  "UssdDemoMode": "USSD không khả dụng trong chế độ demo vì modem không được sử dụng.",
+  "UssdInvalidCode": "Hãy nhập mã USSD hợp lệ, ví dụ *323#.",
   "SendRefusedHint": "Nhà mạng từ chối tin nhắn mà không nêu lý do. Nguyên nhân thường gặp nhất là tài khoản đã hết tiền: nhận tin vẫn miễn phí nên tin đến vẫn về bình thường."
 }
