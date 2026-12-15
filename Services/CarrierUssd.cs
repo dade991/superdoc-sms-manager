@@ -212,6 +212,15 @@ public static class CarrierUssd
         }
         catch (Exception ex)
         {
+            try
+            {
+                pendingWinRtOperation?.Cancel();
+            }
+            catch (Exception cancelException)
+            {
+                logger?.LogDebug(cancelException, "Could not cancel the failed native USSD operation.");
+            }
+
             logger?.LogWarning(
                 ex, "USSD {Code} failed (HRESULT=0x{HResult:X8}).", code, ex.HResult);
             return UssdOperationResult.Failed(
