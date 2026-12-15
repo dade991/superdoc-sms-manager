@@ -107,5 +107,15 @@
   "BalanceChecking": "A consultar a operadora…",
   "BalanceFailed": "Não foi possível ler o saldo: {0}",
   "BalanceNoCode": "Introduza o código que a sua operadora usa para consultar o saldo, por exemplo *101#.",
+  "UssdDialler": "Discador USSD",
+  "UssdCodePlaceholder": "*323#",
+  "UssdSecurityWarning": "Utilize apenas códigos de fontes confiáveis. Alguns códigos USSD podem ativar serviços pagos.",
+  "UssdDial": "Discar",
+  "UssdResponseTitle": "Resposta da rede",
+  "UssdResponseLabel": "Sua resposta",
+  "UssdResponsePlaceholder": "Digite uma opção do menu ou uma resposta",
+  "UssdResultTitle": "Resposta USSD",
+  "UssdDemoMode": "O USSD não está disponível no modo de demonstração porque o modem não é utilizado.",
+  "UssdInvalidCode": "Digite um código USSD válido, por exemplo, *323#.",
   "SendRefusedHint": "A operadora recusou a mensagem sem indicar um motivo. A causa habitual é o saldo pré-pago esgotado: receber continua gratuito, por isso as mensagens recebidas continuam a chegar."
 }
