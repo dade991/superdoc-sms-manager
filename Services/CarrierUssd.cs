@@ -27,7 +27,7 @@ public static class CarrierUssd
     /// 182 characters. Validate menu replies before passing them to the modem.
     /// </summary>
     public static bool IsSupportedResponse(string? response)
-        => response is not null &&
+        => !string.IsNullOrWhiteSpace(response) &&
            response.Length <= MaxTextPayloadLength &&
            response.All(c => c is >= ' ' and <= '~');
 
@@ -136,7 +136,7 @@ public static class CarrierUssd
                         if (!IsSupportedResponse(response))
                         {
                             return UssdOperationResult.Failed(
-                                $"Enter a response containing no more than {MaxTextPayloadLength} printable ASCII characters.",
+                                $"Enter a response containing 1 to {MaxTextPayloadLength} printable ASCII characters.",
                                 text);
                         }
 
